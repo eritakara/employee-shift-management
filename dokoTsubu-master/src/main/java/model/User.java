@@ -15,6 +15,7 @@ public class User implements Serializable {
   private String branchName;
   private String departmentName;
   private String locale;
+  private int credentialVersion;
 
   public User() { }
 
@@ -42,6 +43,9 @@ public class User implements Serializable {
   public String getBranchName() { return branchName; }
   public String getDepartmentName() { return departmentName; }
   public String getLocale() { return locale; }
+  /** パスワード変更ごとに増える値。セッション保持時の値と DB の値が異なれば、そのセッションは無効。 */
+  public int getCredentialVersion() { return credentialVersion; }
+  public void setCredentialVersion(int credentialVersion) { this.credentialVersion = credentialVersion; }
   public boolean isHr() { return "HR".equals(role); }
   public boolean isManager() { return "MANAGER".equals(role); }
 }

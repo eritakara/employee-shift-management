@@ -31,6 +31,7 @@ public final class AuditActionLabel {
       Map.entry("CREATE_USER", "ユーザーを作成"),
       Map.entry("UPDATE_USER", "ユーザーを更新"),
       Map.entry("UPDATE_ACCOUNT", "アカウントを更新"),
+      Map.entry("CHANGE_PASSWORD", "パスワードを変更"),
       Map.entry("ISSUE_INVITE_TOKEN", "招待トークンを発行"),
       Map.entry("CONSUME_INVITE_TOKEN", "招待トークンを使用"),
       Map.entry("ISSUE_RESET_TOKEN", "再設定トークンを発行"),

@@ -36,7 +36,11 @@ public class CsrfProtectionTest {
     check(!noSession.chained && "/index.jsp".equals(noSession.redirect), "expired session redirected to login");
 
     // --- すべての POST フォームにトークンが入っていること ---
-    Pattern form = Pattern.compile("<form(?:<%.*?%>|[^<>])*?>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+    // 各選択肢の先頭文字が重ならず、スクリプトレット内部も一意に決まる形にしてバックトラックの爆発を防ぐ
+    Pattern form = Pattern.compile("<form(?:<%(?:[^%]|%(?!>))*+%>|[^<>])*+>", Pattern.CASE_INSENSITIVE);
+    long started = System.nanoTime();
+    form.matcher("<form<%" + "%><%".repeat(50_000)).find();
+    check(System.nanoTime() - started < 2_000_000_000L, "form pattern runs in linear time on adversarial input");
     Pattern post = Pattern.compile("method\\s*=\\s*[\"']post[\"']", Pattern.CASE_INSENSITIVE);
     int postForms = 0;
     for (String jsp : new String[]{"src/main/webapp/index.jsp", "src/main/webapp/WEB-INF/jsp/app.jsp",

@@ -83,7 +83,8 @@ public class SecurityHardeningTest {
     String contextXml = Files.readString(Path.of("src/main/webapp/META-INF/context.xml"));
     check(contextXml.contains("sameSiteCookies=\"lax\""), "session cookie SameSite Lax configured");
     String dockerfile = Files.readString(Path.of("../Dockerfile"));
-    check(dockerfile.contains("RemoteIpValve") && dockerfile.contains("protocolHeader=\\\"x-forwarded-proto\\\""),
+    // Dockerfile の CMD は JSON 配列内の sh -c なので、引用符は \\\" (バックスラッシュ3個) と二重にエスケープされている
+    check(dockerfile.contains("RemoteIpValve") && dockerfile.contains("protocolHeader=\\\\\\\"x-forwarded-proto\\\\\\\""),
         "reverse proxy HTTPS is propagated for Secure session cookies");
     System.out.println("SecurityHardeningTest: all checks passed");
   }

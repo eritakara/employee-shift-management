@@ -25,6 +25,8 @@ public class LeavePolicyTest {
 
     long employeeId = ((Number) Sql.one("SELECT id FROM users WHERE email='employee@example.com'").get("id")).longValue();
     LocalDate today = LocalDate.of(2026, 6, 17);
+    // 業務日付をテストの基準日に固定する (実際の日付が進んでも結果が変わらないように)
+    util.AppClock.useFixed(today);
     LocalDate hire = today.minusMonths(6);
     Sql.update("UPDATE users SET hire_date=?,weekly_work_days=5,weekly_work_hours=40 WHERE id=?", hire, employeeId);
     Sql.update("DELETE FROM leave_consumptions");

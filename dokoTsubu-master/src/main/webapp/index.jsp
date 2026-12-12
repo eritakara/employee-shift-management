@@ -26,7 +26,7 @@
     <% if (request.getAttribute("error") != null) { %>
       <div class="alert danger"><%= request.getAttribute("error") %></div>
     <% } %>
-    <form action="login" method="post" class="stack-form">
+    <form action="login" method="post" class="stack-form"><input type="hidden" name="_csrf" value="<%=util.CsrfTokens.token(request)%>">
       <label>メールアドレス<input type="email" name="email" autocomplete="username" required value=""></label>
       <label>パスワード<input type="password" name="password" autocomplete="current-password" required value=""></label>
       <button class="primary wide" type="submit">ログイン</button>

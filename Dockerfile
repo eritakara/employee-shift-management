@@ -6,9 +6,14 @@ COPY dokoTsubu-master/src ./src
 
 RUN apt-get update && apt-get install -y curl \
     && mkdir -p src/main/webapp/WEB-INF/lib \
-    && curl -f -sSLo src/main/webapp/WEB-INF/lib/postgresql-42.7.12.jar https://jdbc.postgresql.org/download/postgresql-42.7.12.jar \
+    && curl -f -sSLo src/main/webapp/WEB-INF/lib/postgresql-42.7.12.jar https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.12/postgresql-42.7.12.jar \
     && curl -f -sSLo src/main/webapp/WEB-INF/lib/HikariCP-5.1.0.jar https://repo1.maven.org/maven2/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar \
     && curl -f -sSLo src/main/webapp/WEB-INF/lib/slf4j-api-2.0.12.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.12/slf4j-api-2.0.12.jar \
+    && printf '%s  %s\n' \
+      31fbf6f06b2217fb51d5100cee51b22625cc81640da0679b47914e54c1e6377c src/main/webapp/WEB-INF/lib/postgresql-42.7.12.jar \
+      a47a6ee62379694ee52c30036f0931b72f9aee2a801d590341ed82bd839e2134 src/main/webapp/WEB-INF/lib/HikariCP-5.1.0.jar \
+      a79502b8abdfbd722846a27691226a4088682d6d35654f9b80e2a9ccacf7ed47 src/main/webapp/WEB-INF/lib/slf4j-api-2.0.12.jar \
+      | sha256sum -c - \
     && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/* \
     && mkdir -p build/classes target/shiftflow \
     && find src/main/java -name "*.java" > sources.txt \
@@ -27,9 +32,15 @@ ENV PORT=10000
 ENV SHIFTFLOW_DATA_DIR=/opt/shiftflow/data
 
 RUN rm -rf "$CATALINA_HOME/webapps/"* \
-    && mkdir -p /opt/shiftflow/data
+    && mkdir -p /opt/shiftflow/data \
+    && groupadd --system shiftflow \
+    && useradd --system --gid shiftflow --home-dir /opt/shiftflow --shell /usr/sbin/nologin shiftflow \
+    && chown -R shiftflow:shiftflow /opt/shiftflow "$CATALINA_HOME/conf" "$CATALINA_HOME/logs" "$CATALINA_HOME/temp" "$CATALINA_HOME/work" "$CATALINA_HOME/webapps"
 
-COPY --from=build /app/target/ROOT.war "$CATALINA_HOME/webapps/ROOT.war"
+COPY --from=build --chown=shiftflow:shiftflow /app/target/ROOT.war "$CATALINA_HOME/webapps/ROOT.war"
+
+# root ではなく専用ユーザーで実行する (CMD で server.xml を書き換えるため conf の所有権も付与済み)
+USER shiftflow
 
 EXPOSE 10000
 

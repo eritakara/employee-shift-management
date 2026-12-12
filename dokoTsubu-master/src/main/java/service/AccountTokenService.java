@@ -68,7 +68,7 @@ public class AccountTokenService {
             long tokenId = result.getLong("id");
             userId = result.getLong("user_id");
             try (PreparedStatement updatePassword = connection.prepareStatement(
-                     "UPDATE users SET password_hash=? WHERE id=?");
+                     "UPDATE users SET password_hash=?,credential_version=credential_version+1 WHERE id=?");
                  PreparedStatement consumeToken = connection.prepareStatement(
                      "UPDATE account_tokens SET used_at=CURRENT_TIMESTAMP WHERE id=? AND used_at IS NULL")) {
               updatePassword.setString(1, passwordHash);

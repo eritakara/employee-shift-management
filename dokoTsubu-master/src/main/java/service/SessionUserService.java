@@ -7,6 +7,9 @@ public class SessionUserService {
   private final UserDAO users = new UserDAO();
 
   public User refresh(User sessionUser) {
-    return sessionUser == null ? null : users.findActiveById(sessionUser.getId());
+    if (sessionUser == null) return null;
+    User current = users.findActiveById(sessionUser.getId());
+    if (current == null || current.getCredentialVersion() != sessionUser.getCredentialVersion()) return null;
+    return current;
   }
 }

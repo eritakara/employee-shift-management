@@ -10,6 +10,11 @@ import util.PasswordUtil;
 import util.SecurityLog;
 
 public class UserDAO {
+  /** 存在しないユーザーでも同じコストの検証を行い、応答時間によるアカウント有無の推測を防ぐ。 */
+  private static final String DUMMY_HASH = PasswordUtil.hash(java.util.UUID.randomUUID().toString());
+
+  public enum PasswordChangeResult { CHANGED, WRONG_CURRENT_PASSWORD, TOO_SHORT }
+
   public User authenticate(String email, String password) {
     String sql = "SELECT u.*,b.name branch_name,d.name department_name FROM users u "
         + "JOIN branches b ON b.id=u.branch_id JOIN departments d ON d.id=u.department_id "
@@ -19,7 +24,10 @@ public class UserDAO {
       User authenticated;
       String storedHash;
       try (ResultSet rs = p.executeQuery()) {
-        if (!rs.next()) return null;
+        if (!rs.next()) {
+          PasswordUtil.verify(password == null ? "" : password, DUMMY_HASH);
+          return null;
+        }
         storedHash = rs.getString("password_hash");
         if (!PasswordUtil.verify(password, storedHash)) return null;
         authenticated = map(rs);
@@ -70,9 +78,26 @@ public class UserDAO {
     }
   }
 
+  /** 現在のパスワードを確認したうえで変更する。成功時は credential_version を進め、既存セッションを無効化する。 */
+  public PasswordChangeResult changePassword(long id, String currentPassword, String newPassword) {
+    if (newPassword == null || newPassword.length() < 10) return PasswordChangeResult.TOO_SHORT;
+    try (Connection c = Database.getConnection();
+         PreparedStatement find = c.prepareStatement("SELECT password_hash FROM users WHERE id=? AND active=TRUE")) {
+      find.setLong(1, id);
+      String storedHash;
+      try (ResultSet rs = find.executeQuery()) { storedHash = rs.next() ? rs.getString("password_hash") : DUMMY_HASH; }
+      if (!PasswordUtil.verify(currentPassword, storedHash)) return PasswordChangeResult.WRONG_CURRENT_PASSWORD;
+    } catch (SQLException e) {
+      SecurityLog.error("User password verification failed", e);
+      throw new IllegalStateException("Could not verify password", e);
+    }
+    updatePassword(id, newPassword);
+    return PasswordChangeResult.CHANGED;
+  }
+
   public void updatePassword(long id, String password) {
     try (Connection c = Database.getConnection();
-         PreparedStatement p = c.prepareStatement("UPDATE users SET password_hash=? WHERE id=?")) {
+         PreparedStatement p = c.prepareStatement("UPDATE users SET password_hash=?,credential_version=credential_version+1 WHERE id=?")) {
       p.setString(1, PasswordUtil.hash(password)); p.setLong(2, id); p.executeUpdate();
     } catch (SQLException e) {
       SecurityLog.error("User password update failed", e);
@@ -81,9 +106,11 @@ public class UserDAO {
   }
 
   private User map(ResultSet rs) throws SQLException {
-    return new User(rs.getLong("id"), rs.getString("employee_number"), rs.getString("name"),
+    User user = new User(rs.getLong("id"), rs.getString("employee_number"), rs.getString("name"),
         rs.getString("email"), rs.getString("role"), rs.getLong("branch_id"),
         rs.getLong("department_id"), rs.getString("branch_name"),
         rs.getString("department_name"), rs.getString("locale"));
+    user.setCredentialVersion(rs.getInt("credential_version"));
+    return user;
   }
 }

@@ -367,6 +367,7 @@ public final class Database {
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_work_days INT NOT NULL DEFAULT 5",
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS weekly_work_hours DECIMAL(5,2) NOT NULL DEFAULT 40",
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS credential_version INT NOT NULL DEFAULT 0",
         "ALTER TABLE leave_consumptions ADD COLUMN IF NOT EXISTS restored BOOLEAN NOT NULL DEFAULT FALSE",
         "ALTER TABLE qualifications ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE",
         "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS target_user_id BIGINT"
@@ -965,7 +966,7 @@ public final class Database {
 
     // パスワードのハッシュ化と更新
     String hashed = PasswordUtil.hash(resetPassword);
-    String updateSql = "UPDATE users SET password_hash=? WHERE email=?";
+    String updateSql = "UPDATE users SET password_hash=?,credential_version=credential_version+1 WHERE email=?";
     try (PreparedStatement p = c.prepareStatement(updateSql)) {
       p.setString(1, hashed);
       p.setString(2, resetEmail);

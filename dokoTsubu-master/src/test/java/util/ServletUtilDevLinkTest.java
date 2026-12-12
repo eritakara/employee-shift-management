@@ -30,11 +30,11 @@ public class ServletUtilDevLinkTest {
     }
 
     // devLink の判定に Host ヘッダー由来の値を使っていないこと (静的検査)
-    Path auth = Path.of("src/main/java/servlet/AuthServlet.java");
+    Path auth = Path.of("src/main/java/servlet/PasswordResetServlet.java");
     Path util = Path.of("src/main/java/util/ServletUtil.java");
     if (Files.exists(auth) && Files.exists(util)) {
       String authSrc = Files.readString(auth, StandardCharsets.UTF_8);
-      check(!authSrc.contains("isLocal("), "AuthServlet no longer uses Host-based isLocal");
+      check(!authSrc.contains("isLocal("), "PasswordResetServlet does not use Host-based isLocal");
       check(authSrc.contains("ServletUtil.devLinksEnabled() && token"), "devLink gated by server-side setting");
       String devLinkMethod = Files.readString(util, StandardCharsets.UTF_8).split("devLinksEnabled\\(\\) \\{", 2)[1].split("\\n  }", 2)[0];
       check(!devLinkMethod.contains("getServerName") && !devLinkMethod.contains("getHeader"), "devLink check ignores request headers");

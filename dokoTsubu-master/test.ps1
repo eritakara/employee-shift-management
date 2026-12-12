@@ -63,6 +63,8 @@ if ($LASTEXITCODE -ne 0) { throw "Dev link tests failed" }
 if ($LASTEXITCODE -ne 0) { throw "Account password change tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" filter.CsrfProtectionTest
 if ($LASTEXITCODE -ne 0) { throw "CSRF protection tests failed" }
+& (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" util.JspOutputEscapingTest
+if ($LASTEXITCODE -ne 0) { throw "JSP output escaping tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.SensitiveDataLeakTest
 if ($LASTEXITCODE -ne 0) { throw "Sensitive data leak tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.DataRetentionServiceTest

@@ -57,7 +57,7 @@ public class AccountPasswordChangeTest {
     check(unknown * 3 >= known, "unknown email still pays password hashing cost (known=" + known / 1_000_000
         + "ms unknown=" + unknown / 1_000_000 + "ms)");
 
-    String authServlet = Files.readString(Path.of("src/main/java/servlet/AuthServlet.java"), StandardCharsets.UTF_8);
+    String authServlet = Files.readString(Path.of("src/main/java/servlet/AccountServlet.java"), StandardCharsets.UTF_8);
     check(authServlet.contains("users.changePassword(") && authServlet.contains("req.changeSessionId()"),
         "account update verifies current password and rotates session id");
     check(!authServlet.contains("users.updatePassword("), "account update no longer bypasses current password check");

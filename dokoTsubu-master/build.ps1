@@ -36,6 +36,11 @@ if (-not (Test-Path $slf4jJar)) {
 }
 
 if (-not (Test-Path $servletApi)) { throw "Tomcat 10 not found: $TomcatHome" }
+# 前回ビルドの成果物を消してから作り直す。削除・改名したクラス (例: 旧 AuthServlet) が残ると
+# 同じ URL パターンに複数のサーブレットが割り当てられ、Tomcat がアプリ全体の起動に失敗する (全ページ 404)。
+foreach ($dir in @($classes, $stage)) {
+  if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+}
 New-Item -ItemType Directory -Force $classes, $stage | Out-Null
 
 $libs = (Get-ChildItem $libDir -Filter *.jar | ForEach-Object FullName) -join ";"

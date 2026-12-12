@@ -14,7 +14,11 @@ $webapp = Join-Path $base "webapps\ROOT"
 
 New-Item -ItemType Directory -Force (Join-Path $base "conf"), (Join-Path $base "logs"), (Join-Path $base "temp"), (Join-Path $base "work"), (Join-Path $base "webapps") | Out-Null
 Copy-Item (Join-Path $TomcatHome "conf\*") (Join-Path $base "conf") -Recurse -Force
-New-Item -ItemType Directory -Force $webapp | Out-Null
+# 古いクラスや JSP のコンパイル結果が残らないよう、配置先と作業ディレクトリを毎回作り直す
+foreach ($dir in @($webapp, (Join-Path $base "work"))) {
+  if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+}
+New-Item -ItemType Directory -Force $webapp, (Join-Path $base "work") | Out-Null
 Copy-Item (Join-Path $project "target\ROOT\*") $webapp -Recurse -Force
 
 if ($Port -ne 8080) {

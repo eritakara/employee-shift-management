@@ -60,7 +60,7 @@
     String text = String.valueOf(value).replace('T', ' ');
     return e(text.length() >= 19 ? text.substring(0, 19) : text);
   }
-  private String status(Object value) { return value == null ? "" : String.valueOf(value).toLowerCase(); }
+  private String status(Object value) { return value == null ? "" : e(String.valueOf(value).toLowerCase()); }
   private int shortagePercent(Object value) {
     if (value instanceof Number) return ((Number)value).intValue();
     try { return Integer.parseInt(String.valueOf(value)); }
@@ -409,7 +409,7 @@ String ctx = request.getContextPath();
             <input type="hidden" name="action" value="<%=pageKey.equals("shifts/change")?"requestShiftChange":"saveShift"%>"><input type="hidden" name="returnPage" value="<%=pageKey%>">
             <% if(manager){ %><label>従業員<select name="userId" required><% for(Map<String,Object> person:people){ %><option value="<%=person.get("id")%>"><%=e(person.get("name"))%></option><% } %></select></label><% } %>
             <label>日付<input type="date" name="date" required></label>
-            <label>勤務区分<select name="workType" required><% for(Map<String,Object> wt:workTypes){ String workTypeCode=String.valueOf(wt.get("code")); if(pageKey.equals("shifts/change") && List.of("LEAVE","AM_LEAVE","PM_LEAVE").contains(workTypeCode)) continue; %><option value="<%=wt.get("code")%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option><% } %></select></label>
+            <label>勤務区分<select name="workType" required><% for(Map<String,Object> wt:workTypes){ String workTypeCode=String.valueOf(wt.get("code")); if(pageKey.equals("shifts/change") && List.of("LEAVE","AM_LEAVE","PM_LEAVE").contains(workTypeCode)) continue; %><option value="<%=e(wt.get("code"))%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option><% } %></select></label>
             <% if(manager && !pageKey.equals("shifts/change")){ %><label>状態<select name="status"><option value="DRAFT">下書き</option><option value="SUBMITTED">提出済み</option><option value="CONFIRMED">確定</option></select></label><% } %>
             <label class="span-2">備考・理由<input type="text" name="<%=pageKey.equals("shifts/change")?"reason":"note"%>" maxlength="1000" <%=pageKey.equals("shifts/change")?"required":""%>></label>
             <div class="span-all"><button class="primary" type="submit"><%=pageKey.equals("shifts/change")?"申請する":"変更を保存"%></button></div>
@@ -617,7 +617,7 @@ String ctx = request.getContextPath();
                   <label>変更後の勤務区分
                     <select name="workType" required data-shift-editor-work-type>
                       <%for(Map<String,Object> wt:workTypes){%>
-                      <option value="<%=wt.get("code")%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option>
+                      <option value="<%=e(wt.get("code"))%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option>
                       <%}%>
                     </select>
                   </label>
@@ -806,7 +806,7 @@ String ctx = request.getContextPath();
               <label>従業員<input type="text" readonly data-shift-editor-employee></label>
               <label>日付<input type="date" name="date" required readonly data-shift-editor-date></label>
               <label>変更前の勤務区分<output data-shift-editor-before>未選択</output></label>
-              <label>変更後の勤務区分<select name="workType" required data-shift-editor-work-type><%for(Map<String,Object> wt:workTypes){%><option value="<%=wt.get("code")%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option><%}%></select></label>
+              <label>変更後の勤務区分<select name="workType" required data-shift-editor-work-type><%for(Map<String,Object> wt:workTypes){%><option value="<%=e(wt.get("code"))%>"><%=e(en?wt.get("name_en"):wt.get("name_ja"))%></option><%}%></select></label>
               <label class="span-2">変更理由・備考<input type="text" name="note" required maxlength="1000" data-shift-editor-note></label>
               <div class="span-all"><button class="primary" type="submit" data-confirm-message="選択した1件の確定済みシフトを変更します。月全体の確定状態は維持されます。よろしいですか？">このシフトだけ変更する</button></div>
             </form>

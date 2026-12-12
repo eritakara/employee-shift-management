@@ -24,7 +24,7 @@
     <p class="eyebrow">WORKFORCE PORTAL</p>
     <h1>お疲れ様です</h1>
     <% if (request.getAttribute("error") != null) { %>
-      <div class="alert danger"><%= request.getAttribute("error") %></div>
+      <div class="alert danger"><%= util.HtmlEscaper.escape(request.getAttribute("error")) %></div>
     <% } %>
     <form action="login" method="post" class="stack-form"><input type="hidden" name="_csrf" value="<%=util.CsrfTokens.token(request)%>">
       <label>メールアドレス<input type="email" name="email" autocomplete="username" required value=""></label>

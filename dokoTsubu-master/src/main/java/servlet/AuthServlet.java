@@ -120,8 +120,21 @@ public class AuthServlet extends HttpServlet {
     if ("/account".equals(path)) {
       String locale = req.getParameter("locale");
       String password = req.getParameter("password");
+      boolean passwordRequested = password != null && !password.isEmpty();
+      if (passwordRequested) {
+        UserDAO.PasswordChangeResult result = users.changePassword(user.getId(), req.getParameter("currentPassword"), password);
+        if (result != UserDAO.PasswordChangeResult.CHANGED) {
+          req.getSession().setAttribute("error", result == UserDAO.PasswordChangeResult.TOO_SHORT
+              ? "新しいパスワードは10文字以上で入力してください。"
+              : "現在のパスワードが正しくありません。");
+          res.sendRedirect(req.getContextPath() + "/app/account");
+          return;
+        }
+        // セッション固定化対策: 認証情報が変わったのでセッションIDを再発行する
+        req.changeSessionId();
+        AuditService.record(user.getId(), "CHANGE_PASSWORD", "USER", String.valueOf(user.getId()), null, null);
+      }
       if (locale != null) users.updateLocale(user.getId(), locale);
-      if (password != null && password.length() >= 10) users.updatePassword(user.getId(), password);
       req.getSession().setAttribute("loginUser", users.findById(user.getId()));
       AuditService.record(user.getId(), "UPDATE_ACCOUNT", "USER", String.valueOf(user.getId()), null, null);
       res.sendRedirect(req.getContextPath() + "/app/account?success=1");

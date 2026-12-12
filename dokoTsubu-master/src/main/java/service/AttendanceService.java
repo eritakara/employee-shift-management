@@ -49,7 +49,7 @@ public class AttendanceService {
 
   public Map<String, Object> attendanceClockSummary(User user) {
     Map<String, Object> result = new LinkedHashMap<>();
-    LocalDate todayDate = LocalDate.now(java.time.ZoneId.of("Asia/Tokyo"));
+    LocalDate todayDate = util.AppClock.today();
     Map<String, Object> today = Sql.one("SELECT a.id,a.work_date,a.clock_in,a.clock_out,a.status,a.finalized,a.location_status,"
         + "s.work_type_code,wt.name_ja work_type,wt.start_time,wt.end_time "
         + "FROM users u LEFT JOIN attendance a ON a.user_id=u.id AND a.work_date=? "
@@ -74,8 +74,8 @@ public class AttendanceService {
 
   public void clock(User user, boolean clockIn, String lat, String lng, String locationStatus) {
     if (settings.bool("LOCATION_REQUIRED", false) && !"ACQUIRED".equals(locationStatus)) throw new IllegalArgumentException("位置情報を取得できないため打刻できません。");
-    LocalDate workDate = LocalDate.now(java.time.ZoneId.of("Asia/Tokyo"));
-    java.time.LocalDateTime nowTokyo = java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Tokyo"));
+    LocalDate workDate = util.AppClock.today();
+    java.time.LocalDateTime nowTokyo = util.AppClock.now();
     if (!Sql.query("SELECT id FROM attendance WHERE user_id=? AND work_date=? AND finalized=TRUE", user.getId(), workDate).isEmpty()) {
       throw new IllegalArgumentException("確定済み勤怠は変更できません。店長へ確定解除を依頼してください。");
     }
@@ -239,7 +239,7 @@ public class AttendanceService {
   }
 
   private boolean isActiveDelegate(User user) {
-    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Tokyo"));
+    LocalDate today = util.AppClock.today();
     return !Sql.query("SELECT d.id FROM delegations d JOIN users m ON m.id=d.manager_id WHERE d.delegate_id=? AND d.active=TRUE AND ? BETWEEN d.starts_on AND d.ends_on AND m.branch_id=? AND m.department_id=?",
         user.getId(), today, user.getBranchId(), user.getDepartmentId()).isEmpty();
   }

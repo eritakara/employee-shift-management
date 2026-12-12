@@ -37,7 +37,7 @@ public class LeaveService {
   }
 
   public Map<String, Object> leaveBalance(long userId) {
-    return leaveLedger.balance(userId, LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")));
+    return leaveLedger.balance(userId, util.AppClock.today());
   }
 
   public List<Map<String, Object>> leaveHistory(User viewer) {
@@ -121,10 +121,10 @@ public class LeaveService {
   }
 
   private void validateLeaveRequestDate(LocalDate date) {
-    if (!settings.bool("LEAVE_ALLOW_PAST", false) && date.isBefore(LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")))) {
+    if (!settings.bool("LEAVE_ALLOW_PAST", false) && date.isBefore(util.AppClock.today())) {
       throw new IllegalArgumentException("過去日の有休は申請できません。");
     }
-    if (date.isBefore(LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")).plusDays(settings.integer("LEAVE_MIN_NOTICE_DAYS", 0)))) {
+    if (date.isBefore(util.AppClock.today().plusDays(settings.integer("LEAVE_MIN_NOTICE_DAYS", 0)))) {
       throw new IllegalArgumentException("有休申請の事前期限を満たしていません。");
     }
   }
@@ -222,8 +222,8 @@ public class LeaveService {
     String currentStatus = String.valueOf(request.get("status"));
     if (!"PENDING".equals(currentStatus) && !"APPROVED".equals(currentStatus)) throw new IllegalArgumentException("この申請は取り消せません。");
     LocalDate leaveDate = toDate(request.get("leave_date"));
-    if (!leaveDate.isAfter(LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")))) throw new IllegalArgumentException("当日・過去日の有休は取り消せません。");
-    if ("APPROVED".equals(currentStatus)) leaveLedger.restore(requestId, LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")));
+    if (!leaveDate.isAfter(util.AppClock.today())) throw new IllegalArgumentException("当日・過去日の有休は取り消せません。");
+    if ("APPROVED".equals(currentStatus)) leaveLedger.restore(requestId, util.AppClock.today());
     Sql.update("UPDATE leave_requests SET status='CANCELLED' WHERE id=?", requestId);
     NotificationService notificationService = new NotificationService();
     notificationService.notifyLeaveApprovers(actor, "LEAVE_CANCELLED", "有休申請の取消", actor.getName() + "さんが有休申請を取り消しました。", "/app/leave/approvals");
@@ -335,7 +335,7 @@ public class LeaveService {
   }
 
   private boolean isActiveDelegate(User user) {
-    LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Tokyo"));
+    LocalDate today = util.AppClock.today();
     return !Sql.query("SELECT d.id FROM delegations d JOIN users m ON m.id=d.manager_id WHERE d.delegate_id=? AND d.active=TRUE AND ? BETWEEN d.starts_on AND d.ends_on AND m.branch_id=? AND m.department_id=?",
         user.getId(), today, user.getBranchId(), user.getDepartmentId()).isEmpty();
   }

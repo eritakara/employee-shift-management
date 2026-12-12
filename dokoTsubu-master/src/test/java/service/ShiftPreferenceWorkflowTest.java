@@ -22,6 +22,8 @@ public class ShiftPreferenceWorkflowTest {
     PortalService portal = new PortalService();
     ShiftService shiftService = new ShiftService();
     LocalDate policyToday = LocalDate.of(2026, 6, 10);
+    // 業務日付をテストの基準日に固定する (実際の日付が進んでも結果が変わらないように)
+    util.AppClock.useFixed(policyToday);
     YearMonth month = YearMonth.of(2026, 7);
 
     check(Boolean.TRUE.equals(shiftService.shiftSubmissionWindow(month, LocalDate.of(2026, 6, 14)).get("open")),

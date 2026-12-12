@@ -19,8 +19,23 @@ public final class ServletUtil {
     return req.getScheme() + "://" + req.getServerName() + portPart + req.getContextPath();
   }
 
-  public static boolean isLocal(HttpServletRequest req) {
-    String host = req.getServerName();
-    return "localhost".equals(host) || "127.0.0.1".equals(host);
+  /**
+   * 再設定リンクを画面に直接表示する開発用機能を有効にするかどうか。
+   * Host ヘッダー等のクライアント入力では判定せず、サーバー側設定
+   * (SHIFTFLOW_DEV_LINKS=true) による明示的な有効化のみを許可する。
+   * APP_ENV=production では設定に関わらず常に無効。
+   */
+  public static boolean devLinksEnabled() {
+    return devLinksEnabled(setting("APP_ENV"), setting("SHIFTFLOW_DEV_LINKS"));
+  }
+
+  static boolean devLinksEnabled(String appEnv, String devLinks) {
+    if ("production".equalsIgnoreCase(appEnv == null ? "" : appEnv.trim())) return false;
+    return "true".equalsIgnoreCase(devLinks == null ? "" : devLinks.trim());
+  }
+
+  private static String setting(String name) {
+    String value = System.getenv(name);
+    return value == null || value.isBlank() ? System.getProperty(name) : value;
   }
 }

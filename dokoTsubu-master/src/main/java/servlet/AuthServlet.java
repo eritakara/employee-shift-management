@@ -90,7 +90,7 @@ public class AuthServlet extends HttpServlet {
         token = tokens.issue(req.getParameter("email"), "RESET", util.ServletUtil.baseUrl(req));
       }
       req.setAttribute("sent", true);
-      if (util.ServletUtil.isLocal(req) && token != null) req.setAttribute("devLink", req.getContextPath() + "/reset?token=" + token);
+      if (util.ServletUtil.devLinksEnabled() && token != null) req.setAttribute("devLink", req.getContextPath() + "/reset?token=" + token);
       try { req.getRequestDispatcher("/WEB-INF/jsp/forgot.jsp").forward(req, res); } catch (ServletException e) { throw new IOException(e); }
       return;
     }

@@ -25,7 +25,7 @@ public class SmokeTest {
     check(hr != null && hr.isHr(), "HR login");
 
     PortalService portal = new PortalService();
-    LocalDate tomorrow = LocalDate.now().plusDays(1);
+    LocalDate tomorrow = util.AppClock.today().plusDays(1);
     portal.saveShift(employee, employee.getId(), tomorrow, "DAY", "DRAFT", "test");
     check(portal.shifts(employee, YearMonth.from(tomorrow)).size() == 1, "shift save");
 
@@ -45,7 +45,7 @@ public class SmokeTest {
     check("APPROVED".equals(portal.leaveRequests(employee).get(0).get("status")), "leave approval");
 
     portal.clock(employee, true, "26.2124", "127.6809", "ACQUIRED");
-    check(!portal.attendance(employee, YearMonth.now()).isEmpty(), "clock in");
+    check(!portal.attendance(employee, util.AppClock.currentMonth()).isEmpty(), "clock in");
     check(!portal.dashboard(employee).isEmpty(), "dashboard");
 
     SettingsService settings = new SettingsService();

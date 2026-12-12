@@ -21,7 +21,7 @@ public class ShiftWorkflowTest {
     User hr = users.authenticate("hr@example.com", "Password1!");
     PortalService portal = new PortalService();
     SettingsService settings = new SettingsService();
-    LocalDate actualToday = LocalDate.now();
+    LocalDate actualToday = util.AppClock.today();
     LocalDate beforeDeadline = actualToday.withDayOfMonth(Math.min(14, actualToday.lengthOfMonth()));
     LocalDate afterDeadline = actualToday.withDayOfMonth(Math.min(16, actualToday.lengthOfMonth()));
     YearMonth targetMonth = YearMonth.from(beforeDeadline.plusMonths(1));

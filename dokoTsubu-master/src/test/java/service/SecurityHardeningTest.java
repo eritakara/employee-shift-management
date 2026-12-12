@@ -68,7 +68,7 @@ public class SecurityHardeningTest {
 
     check(users.authenticate("' OR 1=1 --", "anything") == null, "login SQL injection rejected");
     ExportService exports = new ExportService();
-    expectInvalid(() -> exports.rows(hr, "shifts' UNION SELECT * FROM users --", LocalDate.now(), LocalDate.now(), null, null, null),
+    expectInvalid(() -> exports.rows(hr, "shifts' UNION SELECT * FROM users --", util.AppClock.today(), util.AppClock.today(), null, null, null),
         "export type SQL injection rejected");
     Map<String, Object> formula = new LinkedHashMap<>();
     formula.put("value", "@SUM(1,1)");

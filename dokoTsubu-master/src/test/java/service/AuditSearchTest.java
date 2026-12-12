@@ -17,7 +17,7 @@ public class AuditSearchTest {
     User manager = users.authenticate("manager@example.com", "Password1!");
     User hr = users.authenticate("hr@example.com", "Password1!");
     PortalService portal = new PortalService();
-    LocalDate today = LocalDate.now();
+    LocalDate today = util.AppClock.today();
 
     portal.saveShift(manager, employee.getId(), today.plusDays(1), "DAY", "DRAFT", "audit test");
     List<Map<String, Object>> matched = portal.audit(hr, today, today, manager.getId(), "SAVE_SHIFT", employee.getId());

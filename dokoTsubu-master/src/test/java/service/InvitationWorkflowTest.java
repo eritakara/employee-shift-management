@@ -17,7 +17,7 @@ public class InvitationWorkflowTest {
     User employee = users.authenticate("employee@example.com", "Password1!");
     PortalService portal = new PortalService();
     String email = "new.employee@example.test";
-    portal.addEmployee(hr, "NEW001", "New Employee", email, LocalDate.now(), 4, 1, 1, "EMPLOYEE", "https://shiftflow.example");
+    portal.addEmployee(hr, "NEW001", "New Employee", email, util.AppClock.today(), 4, 1, 1, "EMPLOYEE", "https://shiftflow.example");
     check(users.authenticate(email, "Password1!") == null, "known demo password cannot access invited account");
     Map<String, Object> first = Sql.one("SELECT id,token FROM account_tokens WHERE token_type='INVITE' AND used_at IS NULL AND user_id=(SELECT id FROM users WHERE email=?)", email);
     check(!first.isEmpty(), "registration creates an invitation token");
@@ -32,7 +32,7 @@ public class InvitationWorkflowTest {
         "registration and reissue each queue one invitation mail");
     check(String.valueOf(Sql.one("SELECT body FROM mail_outbox WHERE recipient=? AND subject='ShiftFlowへのご招待' ORDER BY id DESC LIMIT 1", email).get("body"))
         .contains("https://shiftflow.example/invite?token="), "invitation email contains invitation URL");
-    check(count("SELECT COUNT(*) count_value FROM leave_grants WHERE user_id=? AND expires_on>=CURRENT_DATE AND days_remaining>0", userId) == 1,
+    check(count("SELECT COUNT(*) count_value FROM leave_grants WHERE user_id=? AND expires_on>=" + config.Database.todaySql() + " AND days_remaining>0", userId) == 1,
         "new employee receives an active migration leave grant");
     expectDenied(() -> portal.resendInviteEmail(employee, userId, "https://shiftflow.example"), "non-HR resend");
     check(count("SELECT COUNT(*) count_value FROM audit_logs WHERE action='REISSUE_INVITE' AND target_user_id=?", userId) == 1,

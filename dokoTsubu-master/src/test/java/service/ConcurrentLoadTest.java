@@ -35,7 +35,7 @@ public class ConcurrentLoadTest {
           long started = System.nanoTime();
           PortalService portal = new PortalService();
           if (portal.dashboard(employee).isEmpty()) throw new AssertionError("empty dashboard");
-          portal.shifts(employee, YearMonth.now());
+          portal.shifts(employee, util.AppClock.currentMonth());
           slowestMillis.accumulateAndGet((System.nanoTime() - started) / 1_000_000, Math::max);
         } catch (Throwable failure) {
           failures.add(failure);

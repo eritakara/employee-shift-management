@@ -16,7 +16,7 @@ public class AttendanceFinalizationTest {
     User employee = users.authenticate("employee@example.com", "Password1!");
     User manager = users.authenticate("manager@example.com", "Password1!");
     long otherId = ((Number) Sql.one("SELECT id FROM users WHERE email='sato@example.com'").get("id")).longValue();
-    LocalDate today = LocalDate.now();
+    LocalDate today = util.AppClock.today();
     YearMonth month = YearMonth.from(today);
     long attendanceId = Sql.insert("INSERT INTO attendance(user_id,work_date,clock_in,clock_out,status) VALUES(?,?,?,?, 'COMPLETE')",
         employee.getId(), today, today.atTime(8, 0), today.atTime(17, 0));

@@ -20,10 +20,10 @@ public class SensitiveDataLeakTest {
     String latitude = "26.1234567";
     String longitude = "127.7654321";
 
-    portal.requestLeave(employee, LocalDate.now().plusDays(10), "FULL", null, leaveReason);
+    portal.requestLeave(employee, util.AppClock.today().plusDays(10), "FULL", null, leaveReason);
     portal.clock(employee, true, latitude, longitude, "ACQUIRED");
-    long attendanceId = ((Number) Sql.one("SELECT id FROM attendance WHERE user_id=? AND work_date=?", employee.getId(), LocalDate.now()).get("id")).longValue();
-    portal.requestAttendanceAdjustment(employee, attendanceId, LocalDate.now().atTime(8, 0), LocalDate.now().atTime(17, 0), adjustmentReason);
+    long attendanceId = ((Number) Sql.one("SELECT id FROM attendance WHERE user_id=? AND work_date=?", employee.getId(), util.AppClock.today()).get("id")).longValue();
+    portal.requestAttendanceAdjustment(employee, attendanceId, util.AppClock.today().atTime(8, 0), util.AppClock.today().atTime(17, 0), adjustmentReason);
 
     String auditText = joined("SELECT before_value,after_value FROM audit_logs");
     String mailText = joined("SELECT subject,body FROM mail_outbox");
@@ -34,7 +34,7 @@ public class SensitiveDataLeakTest {
 
     String sensitiveName = "個人情報テスト氏名";
     String sensitiveEmail = "private-person@example.test";
-    portal.updateEmployee(hr, employee.getId(), employee.getEmployeeNumber(), sensitiveName, sensitiveEmail, LocalDate.now().minusYears(1),
+    portal.updateEmployee(hr, employee.getId(), employee.getEmployeeNumber(), sensitiveName, sensitiveEmail, util.AppClock.today().minusYears(1),
         employee.getBranchId(), employee.getDepartmentId(), 1, "EMPLOYEE", true);
     String updateAudit = joined("SELECT before_value,after_value FROM audit_logs WHERE action='UPDATE_USER'");
     check(!updateAudit.contains(sensitiveName) && !updateAudit.contains(sensitiveEmail) && !updateAudit.contains(employee.getEmail()),

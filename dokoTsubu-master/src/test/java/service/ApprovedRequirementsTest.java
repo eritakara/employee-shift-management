@@ -21,9 +21,9 @@ public class ApprovedRequirementsTest {
 
     User employee = new UserDAO().authenticate("employee@example.com", "Password1!");
     PortalService portal = new PortalService();
-    expectFailure(() -> portal.requestLeave(employee, LocalDate.now(), "FULL", null, "same-day request"),
+    expectFailure(() -> portal.requestLeave(employee, util.AppClock.today(), "FULL", null, "same-day request"),
         "same-day leave request is rejected");
-    portal.requestLeave(employee, LocalDate.now().plusDays(1), "FULL", null, "next-day request");
+    portal.requestLeave(employee, util.AppClock.today().plusDays(1), "FULL", null, "next-day request");
     System.out.println("ApprovedRequirementsTest: all checks passed");
   }
 

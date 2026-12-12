@@ -18,7 +18,7 @@ public class PerformanceTest {
     Database.initialize();
     User manager = new UserDAO().authenticate("manager@example.com", "Password1!");
     PortalService portal = new PortalService();
-    YearMonth month = YearMonth.now().plusMonths(1);
+    YearMonth month = util.AppClock.currentMonth().plusMonths(1);
     LocalDate workDate = month.atDay(10);
     seedOneHundredEmployees(workDate);
 
@@ -48,7 +48,7 @@ public class PerformanceTest {
               + "VALUES(?,?,?,?,?,4,1,1,'EMPLOYEE')",
           number, String.format("Performance %03d", i), number.toLowerCase() + "@example.test", passwordHash,
           LocalDate.of(2024, 4, 1));
-      Sql.update("INSERT INTO leave_balances(user_id,days_remaining,hourly_used,last_granted_on) VALUES(?,10,0,CURRENT_DATE)", id);
+      Sql.update("INSERT INTO leave_balances(user_id,days_remaining,hourly_used,last_granted_on) VALUES(?,10,0," + config.Database.todaySql() + ")", id);
     }
     for (Map<String, Object> row : Sql.query("SELECT id FROM users")) {
       long id = ((Number) row.get("id")).longValue();

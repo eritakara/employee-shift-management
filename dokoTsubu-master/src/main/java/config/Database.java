@@ -395,12 +395,12 @@ public final class Database {
     statement.executeUpdate("UPDATE leave_grants SET days_remaining=days_granted-COALESCE(("
         + "SELECT SUM(c.days_used) FROM leave_consumptions c "
         + "WHERE c.grant_id=leave_grants.id AND c.restored=FALSE),0) "
-        + "WHERE expires_on>=CURRENT_DATE AND EXISTS (SELECT 1 FROM leave_consumptions c WHERE c.grant_id=leave_grants.id)");
+        + "WHERE expires_on>=" + todaySql() + " AND EXISTS (SELECT 1 FROM leave_consumptions c WHERE c.grant_id=leave_grants.id)");
     statement.executeUpdate("UPDATE leave_balances SET days_remaining=("
         + "SELECT COALESCE(SUM(g.days_remaining),0) FROM leave_grants g "
-        + "WHERE g.user_id=leave_balances.user_id AND g.expires_on>=CURRENT_DATE) "
+        + "WHERE g.user_id=leave_balances.user_id AND g.expires_on>=" + todaySql() + ") "
         + "WHERE EXISTS (SELECT 1 FROM leave_grants g "
-        + "WHERE g.user_id=leave_balances.user_id AND g.expires_on>=CURRENT_DATE)");
+        + "WHERE g.user_id=leave_balances.user_id AND g.expires_on>=" + todaySql() + ")");
     System.out.println("Leave balance precision migration and reconciliation completed successfully.");
   }
 
@@ -556,7 +556,7 @@ public final class Database {
 
     try (Statement s = c.createStatement()) {
       s.executeUpdate("INSERT INTO leave_balances(user_id,days_remaining,hourly_used,last_granted_on) "
-          + "SELECT id,10,0,CURRENT_DATE FROM users u WHERE NOT EXISTS (SELECT 1 FROM leave_balances b WHERE b.user_id=u.id)");
+          + "SELECT id,10,0," + todaySql() + " FROM users u WHERE NOT EXISTS (SELECT 1 FROM leave_balances b WHERE b.user_id=u.id)");
     } catch (SQLException e) {
       System.err.println("Seeding leave balances failed.");
       throw e;
@@ -626,9 +626,9 @@ public final class Database {
   private static void seedMissingLeaveGrants(Connection c) throws SQLException {
     if (count(c, "users") == 0) return;
     System.out.println("Seeding missing migration leave grants...");
-    String findSql = "SELECT b.user_id,b.days_remaining,COALESCE(b.last_granted_on,CURRENT_DATE) grant_date "
+    String findSql = "SELECT b.user_id,b.days_remaining,COALESCE(b.last_granted_on," + todaySql() + ") grant_date "
         + "FROM leave_balances b WHERE b.days_remaining>0 AND NOT EXISTS ("
-        + "SELECT 1 FROM leave_grants g WHERE g.user_id=b.user_id AND g.expires_on>=CURRENT_DATE AND g.days_remaining>0)";
+        + "SELECT 1 FROM leave_grants g WHERE g.user_id=b.user_id AND g.expires_on>=" + todaySql() + " AND g.days_remaining>0)";
     String insertSql = "INSERT INTO leave_grants(user_id,grant_date,expires_on,days_granted,days_remaining,attendance_rate,source) "
         + "SELECT ?,?,?,?,?,1.0,'MIGRATION' WHERE NOT EXISTS (SELECT 1 FROM leave_grants WHERE user_id=? AND grant_date=?)";
     int hoursPerDay = currentLeaveHoursPerDay(c);
@@ -700,11 +700,11 @@ public final class Database {
     String balanceSql;
     if (jdbcUrl.startsWith("jdbc:h2:")) {
       balanceSql = "MERGE INTO leave_balances(user_id,days_remaining,hourly_used,last_granted_on) KEY(user_id) "
-          + "SELECT id,10,0,CURRENT_DATE FROM users WHERE employee_number=?";
+          + "SELECT id,10,0," + todaySql() + " FROM users WHERE employee_number=?";
     } else {
       balanceSql = "INSERT INTO leave_balances(user_id,days_remaining,hourly_used,last_granted_on) "
-          + "SELECT id,10,0,CURRENT_DATE FROM users WHERE employee_number=? "
-          + "ON CONFLICT (user_id) DO UPDATE SET days_remaining=10, last_granted_on=CURRENT_DATE";
+          + "SELECT id,10,0," + todaySql() + " FROM users WHERE employee_number=? "
+          + "ON CONFLICT (user_id) DO UPDATE SET days_remaining=10, last_granted_on=" + todaySql();
     }
     String updateSql = "UPDATE users SET name=?,email=?,role=?,branch_id=?,department_id=?,employment_type_id=? WHERE employee_number=?";
     try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
@@ -1045,5 +1045,14 @@ public final class Database {
         System.out.println("Deleted " + deleted + " work_types");
       }
     }
+  }
+
+  /**
+   * 日本時間の業務日付を SQL の日付リテラルとして返す。DB の CURRENT_DATE は DB セッション (JVM) のタイムゾーンで
+   * 評価されるため、UTC で動く環境では日本時間 0:00〜9:00 の間に前日になってしまう。
+   * LocalDate から生成するので、外部入力は含まれない。
+   */
+  public static String todaySql() {
+    return "DATE '" + util.AppClock.today() + "'";
   }
 }

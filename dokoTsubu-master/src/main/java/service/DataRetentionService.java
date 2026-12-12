@@ -22,15 +22,15 @@ public class DataRetentionService {
         changed += update(c, "DELETE FROM leave_consumptions WHERE request_id IN(SELECT id FROM leave_requests WHERE leave_date<?)", cutoff);
         changed += update(c, "DELETE FROM leave_requests WHERE leave_date<?", cutoff);
         changed += update(c, "DELETE FROM leave_history WHERE event_date<?", cutoff);
-        changed += update(c, "DELETE FROM notifications WHERE created_at<?", cutoff.atStartOfDay());
-        changed += update(c, "DELETE FROM mail_outbox WHERE created_at<?", cutoff.atStartOfDay());
-        changed += update(c, "DELETE FROM account_tokens WHERE created_at<?", cutoff.atStartOfDay());
-        changed += update(c, "DELETE FROM audit_logs WHERE created_at<?", cutoff.atStartOfDay());
+        changed += update(c, "DELETE FROM notifications WHERE created_at<?", util.AppClock.startOfDayInDbTime(cutoff));
+        changed += update(c, "DELETE FROM mail_outbox WHERE created_at<?", util.AppClock.startOfDayInDbTime(cutoff));
+        changed += update(c, "DELETE FROM account_tokens WHERE created_at<?", util.AppClock.startOfDayInDbTime(cutoff));
+        changed += update(c, "DELETE FROM audit_logs WHERE created_at<?", util.AppClock.startOfDayInDbTime(cutoff));
         changed += update(c, "UPDATE users SET employee_number='DELETED-'||id,name='退職者 #'||id,email='deleted+'||id||'@invalid.local',password_hash='!',locale='ja' "
-            + "WHERE active=FALSE AND deactivated_at IS NOT NULL AND deactivated_at<? AND email NOT LIKE 'deleted+%@invalid.local'", cutoff.atStartOfDay());
+            + "WHERE active=FALSE AND deactivated_at IS NOT NULL AND deactivated_at<? AND email NOT LIKE 'deleted+%@invalid.local'", util.AppClock.startOfDayInDbTime(cutoff));
         c.commit();
         dao.Sql.insert("INSERT INTO audit_logs(action,target_type,target_id,after_value,created_at) VALUES('RUN_DATA_RETENTION','SYSTEM',?,?,?)",
-            cutoff.toString(), "rows=" + changed, today.atStartOfDay());
+            cutoff.toString(), "rows=" + changed, util.AppClock.startOfDayInDbTime(today));
         return changed;
       } catch (Exception e) {
         c.rollback();

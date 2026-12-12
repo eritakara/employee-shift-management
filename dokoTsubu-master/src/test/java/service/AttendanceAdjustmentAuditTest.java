@@ -17,7 +17,7 @@ public class AttendanceAdjustmentAuditTest {
     UserDAO users = new UserDAO();
     User employee = users.authenticate("employee@example.com", "Password1!");
     User manager = users.authenticate("manager@example.com", "Password1!");
-    LocalDate day = LocalDate.now();
+    LocalDate day = util.AppClock.today();
     LocalDateTime originalIn = day.atTime(9, 0);
     LocalDateTime originalOut = day.atTime(17, 0);
     LocalDateTime correctedIn = day.atTime(8, 45);

@@ -14,7 +14,7 @@ public class DashboardChartTest {
     System.setProperty("shiftapp.dataDir", Files.createTempDirectory("shiftflow-chart-test-").toString());
     Database.initialize();
     User employee = new UserDAO().authenticate("employee@example.com", "Password1!");
-    LocalDate monthDate = LocalDate.now().withDayOfMonth(10);
+    LocalDate monthDate = util.AppClock.today().withDayOfMonth(10);
     Sql.update("INSERT INTO attendance(user_id,work_date,clock_in,clock_out,status) VALUES(?,?,?,?, 'COMPLETE')",
         employee.getId(), monthDate, monthDate.atTime(8, 0), monthDate.atTime(17, 0));
     Sql.update("INSERT INTO shifts(user_id,work_date,work_type_code,status,updated_by) VALUES(?,?,'DAY','CONFIRMED',?)",

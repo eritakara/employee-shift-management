@@ -35,6 +35,8 @@ if ($LASTEXITCODE -ne 0) { throw "Attendance finalization tests failed" }
 if ($LASTEXITCODE -ne 0) { throw "Attendance clock guard tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.AuditSearchTest
 if ($LASTEXITCODE -ne 0) { throw "Audit search tests failed" }
+& (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.BusinessDateTimezoneTest
+if ($LASTEXITCODE -ne 0) { throw "Business date timezone tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.AuditActionLabelTest
 if ($LASTEXITCODE -ne 0) { throw "Audit action label tests failed" }
 & (Join-Path $JavaHome "bin\java.exe") -cp "$(Join-Path $PSScriptRoot 'build\classes');$testClasses;$libs" service.ExportServiceTest

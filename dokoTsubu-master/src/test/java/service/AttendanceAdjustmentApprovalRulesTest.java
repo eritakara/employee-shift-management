@@ -23,15 +23,15 @@ public class AttendanceAdjustmentApprovalRulesTest {
     // テスト用の別店舗/別部署の店長を作成
     long branch2Id = Sql.insert("INSERT INTO branches(name) VALUES('Branch 2')");
     long dept2Id = Sql.insert("INSERT INTO departments(name) VALUES('Dept 2')");
-    long manager2Id = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,role,branch_id,department_id,employment_type_id,hire_date) VALUES('M999','Manager 2','manager2@example.com','hash','MANAGER',?,?,1,CURRENT_DATE)", branch2Id, dept2Id);
+    long manager2Id = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,role,branch_id,department_id,employment_type_id,hire_date) VALUES('M999','Manager 2','manager2@example.com','hash','MANAGER',?,?,1," + config.Database.todaySql() + ")", branch2Id, dept2Id);
     User manager2 = new User(manager2Id, "M999", "Manager 2", "manager2@example.com", "MANAGER", branch2Id, dept2Id, "Branch 2", "Dept 2", "ja");
 
     // テスト用の別の人事担当者 (HR)
-    long hr2Id = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,role,branch_id,department_id,employment_type_id,hire_date) VALUES('H999','HR 2','hr2@example.com','hash','HR',1,1,1,CURRENT_DATE)");
+    long hr2Id = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,role,branch_id,department_id,employment_type_id,hire_date) VALUES('H999','HR 2','hr2@example.com','hash','HR',1,1,1," + config.Database.todaySql() + ")");
     User hr2 = new User(hr2Id, "H999", "HR 2", "hr2@example.com", "HR", 1L, 1L, "Branch", "Dept", "ja");
 
     AttendanceService service = new AttendanceService();
-    LocalDate day = LocalDate.now();
+    LocalDate day = util.AppClock.today();
 
     // ==========================================
     // 1. 一般従業員 (EMPLOYEE) の申請検証
@@ -181,7 +181,7 @@ public class AttendanceAdjustmentApprovalRulesTest {
   }
 
   private static long createAdjustment(long attendanceId, long userId) {
-    LocalDate day = LocalDate.now();
+    LocalDate day = util.AppClock.today();
     return Sql.insert("INSERT INTO attendance_adjustments(attendance_id,requested_by,requested_in,requested_out,reason) VALUES(?,?,?,?,?)",
         attendanceId, userId, day.atTime(9, 0), day.atTime(18, 0), "correction");
   }

@@ -17,7 +17,7 @@ public class NotificationRoutingTest {
     User manager = users.authenticate("manager@example.com", "Password1!");
     User hr = users.authenticate("hr@example.com", "Password1!");
     PortalService portal = new PortalService();
-    LocalDate today = LocalDate.now();
+    LocalDate today = util.AppClock.today();
     portal.addDelegation(manager, manager.getId(), delegate.getId(), today.minusDays(1), today.plusDays(1));
 
     portal.requestShiftChange(employee, today.plusDays(3), "OFF", "notification routing");
@@ -52,8 +52,8 @@ public class NotificationRoutingTest {
     Sql.update("DELETE FROM notifications");
     Sql.update("DELETE FROM mail_outbox");
     String passwordHash = String.valueOf(Sql.one("SELECT password_hash FROM users WHERE email='hr@example.com'").get("password_hash"));
-    long hr2 = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,hire_date,branch_id,department_id,employment_type_id,role) VALUES('HR002','人事 承認多','hr2@example.com',?,CURRENT_DATE,1,4,1,'HR')", passwordHash);
-    long hr3 = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,hire_date,branch_id,department_id,employment_type_id,role) VALUES('HR003','人事 承認少','hr3@example.com',?,CURRENT_DATE,1,4,1,'HR')", passwordHash);
+    long hr2 = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,hire_date,branch_id,department_id,employment_type_id,role) VALUES('HR002','人事 承認多','hr2@example.com',?," + config.Database.todaySql() + ",1,4,1,'HR')", passwordHash);
+    long hr3 = Sql.insert("INSERT INTO users(employee_number,name,email,password_hash,hire_date,branch_id,department_id,employment_type_id,role) VALUES('HR003','人事 承認少','hr3@example.com',?," + config.Database.todaySql() + ",1,4,1,'HR')", passwordHash);
     Sql.update("INSERT INTO leave_requests(user_id,leave_date,leave_unit,reason,status,decided_by,decided_at) VALUES(?,?,'FULL','count','APPROVED',?,CURRENT_TIMESTAMP)", employee.getId(), today.minusDays(2), hr2);
     Sql.update("INSERT INTO leave_requests(user_id,leave_date,leave_unit,reason,status,decided_by,decided_at) VALUES(?,?,'FULL','count','APPROVED',?,CURRENT_TIMESTAMP)", employee.getId(), today.minusDays(1), hr2);
     check(((Number) portal.leaveApprovers(hr).get(0).get("id")).longValue() == hr3, "HR leave approver uses lowest recent approval count");

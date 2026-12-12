@@ -41,7 +41,7 @@ public class CoreWorkflowE2ETest {
   }
 
   private static void leaveRequestToBalanceUpdate(PortalService portal, User employee, User manager) {
-    LocalDate leaveDate = LocalDate.now().plusMonths(2).withDayOfMonth(12);
+    LocalDate leaveDate = util.AppClock.today().plusMonths(2).withDayOfMonth(12);
     BigDecimal before = remaining(employee.getId());
     portal.requestLeave(employee, leaveDate, "FULL", null, "E2E leave request");
     long requestId = id("SELECT MAX(id) id FROM leave_requests WHERE user_id=?", employee.getId());
@@ -53,7 +53,7 @@ public class CoreWorkflowE2ETest {
   }
 
   private static void clockToAdjustmentAndFinalization(PortalService portal, User employee, User manager) {
-    LocalDate today = LocalDate.now();
+    LocalDate today = util.AppClock.today();
     portal.clock(employee, true, "35.681236", "139.767125", "ACQUIRED");
     portal.clock(employee, false, "35.681236", "139.767125", "ACQUIRED");
     long attendanceId = id("SELECT id FROM attendance WHERE user_id=? AND work_date=?", employee.getId(), today);
@@ -72,7 +72,7 @@ public class CoreWorkflowE2ETest {
 
   private static void delegatedApprovalDuringManagerAbsence(PortalService portal, User employee,
       User delegate, User manager, User hr) {
-    LocalDate today = LocalDate.now();
+    LocalDate today = util.AppClock.today();
     portal.addDelegation(hr, manager.getId(), delegate.getId(), today.minusDays(1), today.plusDays(3));
     LocalDate workDate = today.plusMonths(3).withDayOfMonth(15);
     portal.requestShiftChange(employee, workDate, "OFF", "E2E delegated approval");

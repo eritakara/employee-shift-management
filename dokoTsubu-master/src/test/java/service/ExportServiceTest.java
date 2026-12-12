@@ -20,7 +20,7 @@ public class ExportServiceTest {
     User employee = users.authenticate("employee@example.com", "Password1!");
     User manager = users.authenticate("manager@example.com", "Password1!");
     User hr = users.authenticate("hr@example.com", "Password1!");
-    LocalDate date = LocalDate.now().plusDays(1);
+    LocalDate date = util.AppClock.today().plusDays(1);
     Sql.update("INSERT INTO shifts(user_id,work_date,work_type_code,status,updated_by) VALUES(?,?,'DAY','DRAFT',?)", employee.getId(), date, manager.getId());
     Sql.update("INSERT INTO shifts(user_id,work_date,work_type_code,status,updated_by) VALUES(?,?,'DAY','DRAFT',?)", hr.getId(), date, hr.getId());
     Sql.update("INSERT INTO attendance(user_id,work_date,clock_in,clock_out,status) VALUES(?,?,?,?, 'COMPLETE')",
